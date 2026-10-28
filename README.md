@@ -4,4 +4,4 @@ Ranked multiplayer Monopoly with gambling stations and special event cards to at
 CSCI 565 (Server-Side Development) final project by Akash S Bhatia and Ivan Miziuk.
 
 ## Docs
-- [Project proposal](docs/proposal.md): features, UI flow, architecture
+See the [project wiki](https://github.com/imiziuk/Monopoly_Gamble/wiki) for the proposal: features, UI flow, architecture.
