@@ -3,7 +3,8 @@
 Ranked multiplayer Monopoly with gambling stations and special event cards to attain, steal, buy out and lose property.
 
 CSCI 565 (Server-Side Development) Final Project by:
-*Akash Singh Bhatia* and *Ivan Miziuk*
+* *Akash Singh Bhatia*
+* *Ivan Miziuk*
 
 ## Docs
-* [project wiki:](https://github.com/imiziuk/Monopoly_Gamble/wiki) for the proposal: features, UI flow, architecture.
+* [project wiki:](https://github.com/imiziuk/Monopoly_Gamble/wiki) includes proposal features, UI flow, and architecture.
