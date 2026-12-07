@@ -1,0 +1,46 @@
+/*
+================================================================================
+ web/css/style.css : layout only
+--------------------------------------------------------------------------------
+ Black and white, browser default font, no colors. Only what is needed so the
+ page is usable: board next to the side panel, simple boxes, a scrolling log.
+ Everything else (lines, circles on the board) is drawn by js/ui/board.js.
+
+ Rules:
+   [hidden]              Keeps hidden elements hidden even when a rule below
+                         gives them a display value (needed for #game).
+   body                  White page, black text, page margin, max width.
+   section               Every box (setup, end, players, action...) gets a thin
+                         black border and some padding.
+   #game                 Board on the left, side panel on the right; wraps to
+                         one column on narrow screens.
+   #board                Board column: up to 600 px wide.
+   #board svg            The SVG fills its column and keeps its square shape.
+   #status p             Status lines under the board (round, turn, dice, message)
+                         without big gaps between them.
+   #dice                 Dice faces (⚀..⚅) drawn large.
+   #dice small           The "police die" label next to the cop's die: normal size.
+   #side                 Side panel column: at least 320 px.
+   .space                Board spaces show a hand cursor (they are clickable).
+   #players th, td       Table cells with a little padding.
+   #players tr.now       The player whose turn it is: bold.
+   #players tr.out       A broke player: struck through.
+   #log                  The street log scrolls after about 15 lines.
+================================================================================
+*/
+
+[hidden] { display: none !important; }
+body { background: #fff; color: #000; margin: 1em; max-width: 1200px; }
+section { border: 1px solid #000; padding: 0 1em; margin: 0 0 1em; }
+#game { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+#board { flex: 1 1 400px; max-width: 600px; }
+#board svg { width: 100%; height: auto; display: block; }
+#status p { margin: 0.3em 0; }
+#dice { font-size: 2.5em; line-height: 1; }
+#dice small { font-size: 0.4em; }
+#side { flex: 1 1 320px; }
+.space { cursor: pointer; }
+#players th, #players td { padding: 2px 8px; text-align: left; }
+#players tr.now { font-weight: bold; }
+#players tr.out { text-decoration: line-through; }
+#log { max-height: 15em; overflow-y: auto; margin-bottom: 1em; }

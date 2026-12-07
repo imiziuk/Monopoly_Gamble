@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!--
+================================================================================
+ web/index.html : the only page of the game
+--------------------------------------------------------------------------------
+ What it is:
+   The page skeleton. It holds no game logic: js/main.js fills the empty boxes
+   below and keeps them up to date. Plain black and white, browser default font,
+   one small stylesheet (css/style.css).
+
+ Loads:
+   css/style.css   layout only (see that file's header)
+   js/main.js      entry script, type="module" (needs a web server, not file://)
+
+ Element ids the scripts use (do not rename without changing js/ui/*):
+   speedBtn    header button: cycles bot speed normal / fast / slow   (ui/screens.js)
+   stopBtn     header button: end now, highest net worth wins          (ui/screens.js)
+   newBtn      header button: show the setup form                      (ui/screens.js)
+   setup       section with the setup form; hidden while a game runs
+   setupForm   the form; submit starts a game                          (ui/screens.js)
+   prows       filled with one row per seat: name box + Human/Bot/Empty select
+   pn0..pn3    name inputs (made by ui/screens.js)
+   pt0..pt3    seat type selects (made by ui/screens.js)
+   rounds      select: 0 = until one player is left, or a round limit
+   setupErr    "Need at least 2 players." message
+   endOv       section with the final standings; hidden until a game ends
+   endTitle    "<winner> owns the street"
+   rank        ordered list of players by net worth
+   againBtn    "Play again": hides the end section, shows setup
+   game        the whole game area; hidden until the first game starts
+   svg         the round street board, drawn by ui/board.js
+   hubRound    round number, Fountain pot, rent heat
+   hubWho      whose turn it is
+   dice        the last dice roll (Unicode dice faces)
+   hubMsg      the big message of the moment (rent paid, cop calls a number...)
+   players     table of players: cash, tokens, plots, net worth, status
+   act         the current question and its answer buttons (ui/panels.js)
+   info        details of the selected space (ui/panels.js)
+   log         the street log, newest line first
+================================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On the Gamble Street</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>On the Gamble Street</h1>
+  <p>buy the block · work the tables · dodge the cop</p>
+  <p>
+    <button id="speedBtn">Bot speed: normal</button>
+    <button id="stopBtn">Count up &amp; end</button>
+    <button id="newBtn">New game</button>
+  </p>
+</header>
+
+<section id="setup">
+  <h2>Who's on the street?</h2>
+  <form id="setupForm">
+    <p>Pass-and-play on one screen. Mix humans and bots, 2–4 players.</p>
+    <div id="prows"></div>
+    <p><label>Game ends: <select id="rounds">
+      <option value="0" selected>When one player is left</option>
+      <option value="20">After 20 rounds</option>
+      <option value="30">After 30 rounds</option>
+      <option value="50">After 50 rounds</option>
+    </select></label></p>
+    <p id="setupErr" hidden>Need at least 2 players.</p>
+    <p><button type="submit">Hit the street</button></p>
+  </form>
+</section>
+
+<section id="endOv" hidden>
+  <h2 id="endTitle">Last call</h2>
+  <p>Final net worth: cash + tokens × $8 + plot prices.</p>
+  <ol id="rank"></ol>
+  <p><button id="againBtn">Play again</button></p>
+</section>
+
+<main id="game" hidden>
+  <div id="board">
+    <svg id="svg" viewBox="0 0 600 600" aria-label="Circular street board"></svg>
+    <div id="status" aria-live="polite">
+      <p id="hubRound"></p>
+      <p id="hubWho"></p>
+      <p id="dice"></p>
+      <p id="hubMsg"></p>
+    </div>
+  </div>
+
+  <div id="side">
+    <section><h2>Players</h2><table id="players"></table></section>
+    <section id="act"></section>
+    <section id="info"></section>
+    <section><h2>Street log</h2><div id="log"></div></section>
+    <section><details><summary>How to play</summary><ul>
+      <li>Everyone starts with $800 and 5 tokens. Roll two dice and walk clockwise. Passing Payday Corner pays $100.</li>
+      <li><b>Plots</b> can be bought. A <b>Mint</b> sells tokens ($10 each), an <b>Exchange</b> buys them back ($8). A <b>Casino</b> lets you bet tokens on High (8–12), Low (2–6) or Seven. High/Low pays 1:1, Seven pays 4:1, table limit 5 tokens.</li>
+      <li>Own the plot and you take a cut: $3 per token sold at your Mint, $2 per token cashed at your Exchange. At your Casino you are the house: you collect the losing bets and pay the winners.</li>
+      <li>Land on a rival's Mint or Exchange and you pay rent. At a rival's casino you either play a hand (minimum bet) or pay their cover charge.</li>
+      <li>Land on your own plot to renovate it (half its price, up to 3 levels ★). Each level raises rent ×3, ×6, ×10 and the casino's minimum bet. Own 3 plots of one kind and their rent doubles. Every 12 rounds the street heats up: all rents and covers rise by another ×0.5.</li>
+      <li><b>Wish</b> spaces draw from the Wishing Well or Lucky Lantern deck: good or bad, you won't know until you flip.</li>
+      <li>The <b>police</b> walks the street the other way, one die per round. Share a space with the cop and you're inspected: the officer calls a number, you roll the die twice. If the called number shows up, your die is "weighted" and you sit in the cells for 3 turns. You can try a $60 bribe instead (coin flip), or use a Lawyer card.</li>
+      <li>Police HQ: pay $40 to tip off the cop and send them to a rival. Back Alley: the cop can't inspect you there. Taxes and fines fill the Fountain pot; land on the Old Fountain to take it.</li>
+      <li>Run out of cash and your tokens, then plots, are sold at a discount. Can't cover it and you're out. Last player standing owns the street. You can also pick a round limit, or press "Count up &amp; end" anytime: then highest net worth wins (cash + tokens × $8 + plots).</li>
+    </ul></details></section>
+  </div>
+</main>
+
+</body>
+</html>
