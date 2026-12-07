@@ -2,14 +2,16 @@
 ================================================================================
  web/css/style.css : layout only
 --------------------------------------------------------------------------------
- Black and white, browser default font, no colors. Only what is needed so the
+ Loaded only by templates/game/play.html (Django serves it as /static/css/style.css).
+ Black and white, no colors. Only what is needed so the
  page is usable: board next to the side panel, simple boxes, a scrolling log.
  Everything else (lines, circles on the board) is drawn by js/ui/board.js.
 
  Rules:
    [hidden]              Keeps hidden elements hidden even when a rule below
                          gives them a display value (needed for #game).
-   body                  White page, black text, page margin, max width.
+   #street               The game page's wrapper inside base.html (below the navbar):
+                         white, black text, page margin, max width.
    section               Every box (setup, end, players, action...) gets a thin
                          black border and some padding.
    #game                 Board on the left, side panel on the right; wraps to
@@ -30,7 +32,7 @@
 */
 
 [hidden] { display: none !important; }
-body { background: #fff; color: #000; margin: 1em; max-width: 1200px; }
+#street { background: #fff; color: #000; margin: 1em; max-width: 1200px; }
 section { border: 1px solid #000; padding: 0 1em; margin: 0 0 1em; }
 #game { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
 #board { flex: 1 1 400px; max-width: 600px; }

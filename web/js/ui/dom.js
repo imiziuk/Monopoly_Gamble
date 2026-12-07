@@ -6,7 +6,7 @@
 
  CONSTANTS
    $(id)
-     Takes:   id (string) = an element id from index.html, e.g. 'players'.
+     Takes:   id (string) = an element id from templates/game/play.html, e.g. 'players'.
      Returns: that element (or null if there is no such id).
      Short for document.getElementById.
 

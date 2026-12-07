@@ -3,7 +3,7 @@
  js/config.js : every game number in one place
 --------------------------------------------------------------------------------
  Change balance here, never inside the rules. Nothing to call: only constants.
- If you change a number, also fix the "How to play" text in index.html.
+ If you change a number, also fix the "How to play" text in templates/game/play.html.
  Used by: state.js, rules/*, ui/panels.js, ui/screens.js, tools/sim.mjs.
 
  CONSTANTS (all numbers are dollars unless it says tokens / turns / rounds)

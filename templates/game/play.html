@@ -1,16 +1,17 @@
-<!DOCTYPE html>
-<!--
+{% extends "base.html" %}
+{% comment %}
 ================================================================================
- web/index.html : the only page of the game
+ templates/game/play.html : the game page ( /play/ , game.views.play )
 --------------------------------------------------------------------------------
  What it is:
-   The page skeleton. It holds no game logic: js/main.js fills the empty boxes
-   below and keeps them up to date. Plain black and white, browser default font,
-   one small stylesheet (css/style.css).
+   The page skeleton inside base.html (navbar on top). It holds no game logic:
+   js/main.js fills the empty boxes below and keeps them up to date.
+   Everything sits in <div id="street">, which css/style.css styles.
 
- Loads:
-   css/style.css   layout only (see that file's header)
-   js/main.js      entry script, type="module" (needs a web server, not file://)
+ Loads (Django serves the web/ folder as /static/, see STATICFILES_DIRS):
+   {% static 'css/style.css' %}   layout only (see that file's header)
+   {% static 'js/main.js' %}      entry script, type="module"; it imports the
+                                  other js/ files by relative path
 
  Element ids the scripts use (do not rename without changing js/ui/*):
    speedBtn    header button: cycles bot speed normal / fast / slow   (ui/screens.js)
@@ -38,16 +39,18 @@
    info        details of the selected space (ui/panels.js)
    log         the street log, newest line first
 ================================================================================
--->
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>On the Gamble Street</title>
-<link rel="stylesheet" href="css/style.css">
-<script type="module" src="js/main.js"></script>
-</head>
-<body>
+{% endcomment %}
+{% load static %}
+
+{% block title %}Play · On the Gamble Street{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<script type="module" src="{% static 'js/main.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div id="street">
 
 <header>
   <h1>On the Gamble Street</h1>
@@ -112,5 +115,5 @@
   </div>
 </main>
 
-</body>
-</html>
+</div>
+{% endblock %}

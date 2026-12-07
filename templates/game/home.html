@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% comment %}
+================================================================================
+ templates/game/home.html : Home page ( / , game.views.home )
+--------------------------------------------------------------------------------
+ First page people see: the game's name, one line about it, and buttons to
+ Play (and Join when logged out). Placeholder text for now.
+================================================================================
+{% endcomment %}
+
+{% block content %}
+<main class="container">
+  <h1>On the Gamble Street</h1>
+  <p class="lead">Buy the block, work the tables, dodge the cop. A street board game for 2–4 players.</p>
+  <p>
+    <a class="btn btn-dark" href="{% url 'play' %}">Play</a>
+    {% if not user.is_authenticated %}<a class="btn btn-outline-dark" href="{% url 'join' %}">Join</a>{% endif %}
+  </p>
+</main>
+{% endblock %}

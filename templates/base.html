@@ -1,0 +1,63 @@
+{% comment %}
+================================================================================
+ templates/base.html : the frame every page extends
+--------------------------------------------------------------------------------
+ Loads Bootstrap 5 (django-bootstrap5 tags), draws the navbar and any messages
+ ("Welcome to the street", "You are logged out"), then the page's own content.
+
+ Blocks a page can fill:
+   title     the browser tab text
+   head      extra <link>/<script> tags (the game page adds its CSS and JS here)
+   content   the page itself
+
+ Navbar: Home, Play, About on the left. On the right: Join + Login when logged
+ out; the username + Logout when logged in. Logout is a small POST form (with
+ the CSRF token) because accounts.views.user_logout refuses GET.
+ The link of the current page is marked "active" (request.resolver_match).
+================================================================================
+{% endcomment %}{% load django_bootstrap5 %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}On the Gamble Street{% endblock %}</title>
+  {% bootstrap_css %}
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% with page=request.resolver_match.url_name %}
+<nav class="navbar navbar-expand-md navbar-dark bg-dark mb-3">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{% url 'home' %}">On the Gamble Street</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link{% if page == 'home' %} active{% endif %}" href="{% url 'home' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link{% if page == 'play' %} active{% endif %}" href="{% url 'play' %}">Play</a></li>
+        <li class="nav-item"><a class="nav-link{% if page == 'about' %} active{% endif %}" href="{% url 'about' %}">About</a></li>
+      </ul>
+      <ul class="navbar-nav">
+        {% if user.is_authenticated %}
+        <li class="nav-item"><span class="navbar-text me-2">{{ user.username }}</span></li>
+        <li class="nav-item">
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+            <button type="submit" class="btn btn-link nav-link">Logout</button>
+          </form>
+        </li>
+        {% else %}
+        <li class="nav-item"><a class="nav-link{% if page == 'join' %} active{% endif %}" href="{% url 'join' %}">Join</a></li>
+        <li class="nav-item"><a class="nav-link{% if page == 'login' %} active{% endif %}" href="{% url 'login' %}">Login</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endwith %}
+<div class="container">{% bootstrap_messages %}</div>
+{% block content %}{% endblock %}
+{% bootstrap_javascript %}
+</body>
+</html>

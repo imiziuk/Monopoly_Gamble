@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% comment %}
+================================================================================
+ templates/accounts/login.html : Login page ( /login/ , accounts.views.user_login )
+--------------------------------------------------------------------------------
+ Context:  login_form = accounts.forms.LoginForm (with "Wrong username or
+           password." after a failed try); next = page to return to after
+           login ("" = Home), sent back in a hidden field. Fields are drawn one
+           by one so a failed login does not paint them green ("valid").
+================================================================================
+{% endcomment %}
+{% load django_bootstrap5 %}
+
+{% block title %}Login · On the Gamble Street{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row"><div class="col-md-7 col-lg-5">
+    <h1>Login</h1>
+    <form method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      {% bootstrap_form_errors login_form type='non_fields' %}
+      {% bootstrap_field login_form.username server_side_validation=False %}
+      {% bootstrap_field login_form.password server_side_validation=False %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% bootstrap_button "Login" button_type="submit" button_class="btn-dark" %}
+    </form>
+    <p class="mt-3">New here? <a href="{% url 'join' %}">Join</a></p>
+  </div></div>
+</main>
+{% endblock %}

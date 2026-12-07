@@ -2,7 +2,7 @@
 ================================================================================
  js/main.js : entry point in the browser
 --------------------------------------------------------------------------------
- index.html loads only this file; it imports everything else. It connects the
+ templates/game/play.html loads only this file; it imports everything else. It connects the
  rules to the page by filling in the view hooks (see view.js), then builds the
  board and the setup form. The game area stays hidden until a game starts.
 

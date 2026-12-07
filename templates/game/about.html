@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% comment %}
+================================================================================
+ templates/game/about.html : About page ( /about/ , game.views.about )
+--------------------------------------------------------------------------------
+ What the project is and who made it. Placeholder text for now.
+================================================================================
+{% endcomment %}
+
+{% block title %}About · On the Gamble Street{% endblock %}
+
+{% block content %}
+<main class="container">
+  <h1>About</h1>
+  <p>On the Gamble Street is a board game for 2–4 players: buy plots on a round street, run Mints, Exchanges
+     and Casinos, draw Wish cards, and stay away from the cop. It is our final project for CSCI 565
+     Server-Side Development at CSU Chico, Fall 2026.</p>
+  <h2 class="h4">Team</h2>
+  <ul>
+    <li>Akash Singh Bhatia</li>
+    <li>Ivan Miziuk</li>
+  </ul>
+  <h2 class="h4">Built with</h2>
+  <p>Django, Bootstrap, JavaScript.</p>
+</main>
+{% endblock %}
