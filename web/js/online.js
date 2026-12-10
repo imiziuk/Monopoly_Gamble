@@ -21,14 +21,20 @@
               turned off (after a refresh); ends when a human question has
               to wait for a new move (net.onIdle) or the game ends
    mySpeed    the speed picked with the speed button (used after catching)
+   unsent     my last move until it comes back from the server (or null):
+              {type, player, id, n, seq}. seq = the number it should get.
+              If the socket drops before the echo, it is sent again after
+              the reconnect; the server ignores a copy it already has.
 
  FUNCTIONS (private)
    connect()        opens the socket; on open sends {"type": "hello", since:
                     count}; on close shows "Reconnecting…" and tries again in
                     1.5 s (Cloud Run closes long sockets, the game goes on).
-   onMessage(msg)   moves -> start the game the first time, then feed new ones;
+   onMessage(msg)   moves -> start the game the first time, then feed new ones,
+                    then resend `unsent` if it is still missing;
                     move -> feed it if it is the next seq, ask again if one was
-                    missed; room -> reload the page (someone joined / left / the
+                    missed (every fed move of mine clears `unsent`);
+                    error "stale" -> ask for the moves again (hello); room -> reload the page (someone joined / left / the
                     host started); presence -> "Online: ..." line;
                     results -> rating changes under the final standings;
                     error -> show the server's message.
@@ -39,6 +45,8 @@
                     to resultUrl; shows the results it gets back.
    showRatings(rs)  writes "username: place, rating change" lines.
    status(text)     the connection line under the room header.
+   got(seq, m)      feeds move m (number seq) and clears `unsent` if it is mine.
+   resend()         sends `unsent` again, renumbered to the next seq.
 ================================================================================
 */
 
@@ -57,7 +65,7 @@ const el = $('game-data');
 const data = el ? JSON.parse(el.textContent) : null;
 const CODE = data ? data.code : document.body.dataset.room;
 
-let ws = null, count = 0, started = false, catching = false, mySpeed = 1;
+let ws = null, count = 0, started = false, catching = false, mySpeed = 1, unsent = null;
 
 const status = text => { const s = $('netStatus'); if (s) s.textContent = text; };
 
@@ -90,7 +98,10 @@ function start(moves) {
   net.on = true;
   net.me = p => data.me !== null && p.id === data.me;
   net.host = data.host;
-  net.send = m => ws && ws.send(JSON.stringify({ type: 'move', ...m }));
+  net.send = m => {
+    unsent = { type: 'move', ...m, seq: count };
+    if (ws) ws.send(JSON.stringify(unsent));
+  };
   net.handToBot = i => {
     if (confirm(`Hand player #${i + 1} to a bot for the rest of the game?`) && ws) ws.send(JSON.stringify({ type: 'bot', player: i }));
   };
@@ -110,11 +121,12 @@ function onMessage(msg) {
     case 'moves':
       if (!data) return;
       if (!started) { start(msg.moves); return; }
-      msg.moves.forEach((m, j) => { if (msg.from + j === count) { feed(m); count++; } });
+      msg.moves.forEach((m, j) => { if (msg.from + j === count) got(count, m); });
+      resend();
       return;
     case 'move':
       if (!started) return;
-      if (msg.seq === count) { feed(msg.move); count++; }
+      if (msg.seq === count) got(count, msg.move);
       else if (msg.seq > count && ws) ws.send(JSON.stringify({ type: 'hello', since: count }));
       return;
     case 'room':
@@ -129,9 +141,22 @@ function onMessage(msg) {
       showRatings(msg.results);
       return;
     case 'error':
+      if (msg.message === 'stale') { if (ws) ws.send(JSON.stringify({ type: 'hello', since: count })); return; }
       status('Server: ' + msg.message);
       return;
   }
+}
+
+function got(seq, m) {
+  if (unsent && m.player === unsent.player && seq >= unsent.seq) unsent = null;
+  feed(m);
+  count++;
+}
+
+function resend() {
+  if (!unsent || !ws) return;
+  unsent.seq = count;
+  ws.send(JSON.stringify(unsent));
 }
 
 function connect() {

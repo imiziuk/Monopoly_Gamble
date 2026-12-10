@@ -8,7 +8,7 @@ CSCI 565 (*Server-Side Development*) Final Project by:
 * *___Akash Singh Bhatia___*
 * *___Ivan Miziuk___*
 
-Live site: *(Cloud Run URL)*
+Live site: https://gamble-street-249887513166.us-west1.run.app
 
 ## Features
 * **Join / Login / Logout** (Django auth), a **Profile** for every player (rating, games, wins, match history).
@@ -74,10 +74,12 @@ gcloud auth configure-docker us-west1-docker.pkg.dev
 docker build -t us-west1-docker.pkg.dev/<PROJECT_ID>/<REPO>/gamble-street:v1 .
 docker push us-west1-docker.pkg.dev/<PROJECT_ID>/<REPO>/gamble-street:v1
 gcloud run deploy gamble-street --image us-west1-docker.pkg.dev/<PROJECT_ID>/<REPO>/gamble-street:v1 \
-    --region us-west1 --port 80 --min-instances 1 --max-instances 1 --timeout 3600 \
+    --region us-west1 --port 80 --min-instances 1 --max-instances 1 --timeout 3600 --no-cpu-throttling \
     --allow-unauthenticated --set-env-vars DJANGO_SECRET_KEY=<a long random string>
 ```
 * `min = max = 1` instance is required: the sqlite database and the WebSocket groups live in that one container.
+* `--no-cpu-throttling` keeps the CPU on between requests; without it the background server and open WebSockets
+  stall (nginx answers 502).
 * `--timeout 3600` keeps WebSockets open up to an hour; after that the page reconnects by itself.
 * Forms work on `*.run.app` without extra settings (Django trusts the https origin of its own host). For another
   domain, set `DJANGO_CSRF_ORIGINS=https://your.domain`.

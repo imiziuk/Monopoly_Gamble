@@ -18,9 +18,14 @@
  MESSAGES (JSON)
    browser -> server
      {"type": "hello", "since": k}        send me the moves from number k on
-     {"type": "move", "player": i, "id": "buy", "n": 3}
+     {"type": "move", "player": i, "id": "buy", "n": 3, "seq": k}
                                           my choice for the open question;
-                                          n only for questions with a number
+                                          n only for questions with a number;
+                                          seq (optional) = the number this
+                                          move should get; if the server
+                                          already has more moves, it answers
+                                          error "stale" and saves nothing
+                                          (safe resend after a reconnect)
      {"type": "bot", "player": i}         host only: hand player i (who left)
                                           to a bot from this point on
    server -> browser
@@ -123,6 +128,11 @@ def save_move(code, user, content):
 
     if len(save.moves) >= MAX_MOVES:
         raise Refused('This game is too long.')
+    # The browser says which number it expects this move to get. A different
+    # number = a resend of a move we already have (after a reconnect): ignore it.
+    seq = content.get('seq')
+    if seq is not None and seq != len(save.moves):
+        raise Refused('stale')
     save.moves.append(move)
     save.save(update_fields=['moves', 'updated_at'])
     return len(save.moves) - 1, move

@@ -9,7 +9,8 @@
 #  3. gunicorn with ONE uvicorn worker runs gamblestreet.asgi (pages +
 #     WebSockets). One worker is required: the WebSocket groups (in-memory
 #     channel layer) live inside that one process.
-#  4. nginx in the foreground on port 80 (keeps the container running).
+#  4. waits until gunicorn answers, then nginx in the foreground on port 80
+#     (keeps the container running).
 # ==============================================================================
 set -e
 
@@ -26,5 +27,17 @@ gunicorn gamblestreet.asgi:application \
     --timeout 0 \
     --access-logfile - \
     --error-logfile - &
+
+# Wait (up to 60 s) until gunicorn answers, so nginx never opens port 80 early
+# (Cloud Run sends traffic as soon as port 80 is open).
+python - <<'EOF'
+import socket, time
+for _ in range(120):
+    try:
+        socket.create_connection(('127.0.0.1', 8000), timeout=1).close()
+        break
+    except OSError:
+        time.sleep(0.5)
+EOF
 
 exec nginx -g "daemon off;"
