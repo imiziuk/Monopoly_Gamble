@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% comment %}
+================================================================================
+ templates/game/room.html : one online room ( /room/<code>/ , game.views.room )
+--------------------------------------------------------------------------------
+ Three states (room.status):
+   waiting   the waiting room: code to share, seats, bots, who is online.
+             Host: settings form (rounds, bots) and Start. Others: Leave.
+             People who are not seated yet: Join button.
+   playing   the live game (templates/game/_street.html) driven by js/online.js
+   done      the same board replayed to the end + final results table
+
+ Context (from game.views.room):
+   room, seats (Seat list), me (my player index or None), is_host,
+   bot_names, free (empty seats), settings_form (host only),
+   game (dict for js/online.js, None while waiting), results (done rooms)
+
+ Ids used by js/online.js besides the game ones: game-data (json_script),
+ netStatus (connection line), online (who has the room open), loading,
+ speedBtn, ratings. <body data-room> is set by the block below for the
+ waiting room, so the script knows the code without game data.
+================================================================================
+{% endcomment %}
+{% load static django_bootstrap5 %}
+
+{% block title %}Room {{ room.code }} · On the Gamble Street{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<script type="module" src="{% static 'js/online.js' %}"></script>
+{% endblock %}
+
+{% block bodyattrs %} data-room="{{ room.code }}"{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex flex-wrap align-items-baseline gap-3">
+    <h1 class="mb-0">Room <span class="font-monospace">{{ room.code }}</span></h1>
+    <span class="badge text-bg-dark">{{ room.get_status_display }}</span>
+    <span class="text-muted">host {{ room.host.username }} · {{ room.get_rounds_display|lower }}</span>
+  </div>
+  <p class="small mb-2">Online: <span id="online">…</span> · <span id="netStatus">Connecting…</span></p>
+
+{% if room.status == 'waiting' %}
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card"><div class="card-body">
+        <h2 class="h5">Players ({{ seats|length|add:room.bots }}/4)</h2>
+        <ol class="mb-2">
+          {% for s in seats %}<li>{{ s.user.username }}{% if s.user_id == room.host_id %} (host){% endif %}{% if s.user_id == user.id %} (you){% endif %}</li>{% endfor %}
+          {% for b in bot_names %}<li>{{ b }} (bot)</li>{% endfor %}
+        </ol>
+        {% if free %}<p class="text-muted small mb-0">{{ free }} free seat{{ free|pluralize }}. Send friends the code <b class="font-monospace">{{ room.code }}</b>
+          or this link: <span class="font-monospace">{{ request.build_absolute_uri }}</span></p>{% endif %}
+      </div></div>
+    </div>
+    <div class="col-md-6">
+      <div class="card"><div class="card-body">
+      {% if is_host %}
+        <h2 class="h5">Settings</h2>
+        <form method="post" action="{% url 'room_settings' room.code %}" class="mb-3">{% csrf_token %}
+          {% bootstrap_form settings_form layout='horizontal' %}
+          <button class="btn btn-sm btn-outline-dark">Save settings</button>
+        </form>
+        <form method="post" action="{% url 'room_start' room.code %}" class="d-inline">{% csrf_token %}
+          <button class="btn btn-dark"{% if seats|length|add:room.bots < 2 %} disabled{% endif %}>Start the game</button>
+        </form>
+        <form method="post" action="{% url 'room_leave' room.code %}" class="d-inline">{% csrf_token %}
+          <button class="btn btn-outline-danger">Close room</button>
+        </form>
+        {% if seats|length|add:room.bots < 2 %}<p class="small text-muted mt-2 mb-0">Need 2 players: wait for a friend or add a bot.</p>{% endif %}
+      {% elif me is not None %}
+        <p>Waiting for <b>{{ room.host.username }}</b> to start the game. This page updates by itself.</p>
+        <form method="post" action="{% url 'room_leave' room.code %}">{% csrf_token %}
+          <button class="btn btn-outline-dark">Leave room</button>
+        </form>
+      {% elif free %}
+        <form method="post" action="{% url 'room_join' %}">{% csrf_token %}
+          <input type="hidden" name="code" value="{{ room.code }}">
+          <button class="btn btn-dark">Take a seat</button>
+        </form>
+      {% else %}
+        <p>This room is full.</p>
+      {% endif %}
+      </div></div>
+    </div>
+  </div>
+{% else %}
+  {{ game|json_script:"game-data" }}
+  <p class="mb-2">
+    {% if me is not None %}You are <b>#{{ me|add:1 }}</b>.{% else %}You are watching.{% endif %}
+    <button id="speedBtn" class="btn btn-sm btn-outline-dark">Speed: normal</button>
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'lobby' %}">Back to lobby</a>
+  </p>
+  {% if room.status == 'done' and results %}
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h5">Results</h2>
+    <table class="table table-sm mb-0">
+      <tr><th>Place</th><th>Player</th><th>Net worth</th><th>Rating</th></tr>
+      {% for r in results %}<tr><td>{{ r.place }}</td><td><a href="{% url 'profile' r.username %}">{{ r.username }}</a></td>
+        <td>${{ r.worth }}</td><td>{% if r.rating_change >= 0 %}+{% endif %}{{ r.rating_change }} (now {{ r.rating }})</td></tr>{% endfor %}
+    </table>
+    <p class="small text-muted mb-0 mt-2">Bots play too but have no rating. The board below is the game replayed to the end.</p>
+  </div></div>
+  {% endif %}
+  <p id="loading">Loading the game…</p>
+  <div id="street">
+    {% include "game/_street.html" with online=True %}
+  </div>
+{% endif %}
+</div>
+{% endblock %}

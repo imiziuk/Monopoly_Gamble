@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% comment %}
+================================================================================
+ templates/game/leaderboard.html : ( /leaderboard/ , game.views.leaderboard )
+--------------------------------------------------------------------------------
+ Context: players = Profiles with at least one finished online game, best
+          rating first (Profile.Meta.ordering).
+================================================================================
+{% endcomment %}
+
+{% block title %}Leaderboard · On the Gamble Street{% endblock %}
+
+{% block content %}
+<main class="container">
+  <h1>Leaderboard</h1>
+  <p>Everyone starts at 1000. After each online game: first place +20, last place −20, the rest in between.</p>
+  {% if players %}
+  <div class="table-responsive"><table class="table table-sm table-striped">
+    <thead><tr><th>#</th><th>Player</th><th>Rating</th><th>Games</th><th>Wins</th></tr></thead>
+    <tbody>
+    {% for p in players %}<tr{% if p.user == user %} class="fw-bold"{% endif %}><td>{{ forloop.counter }}</td>
+      <td><a href="{% url 'profile' p.user.username %}">{{ p.user.username }}</a></td>
+      <td>{{ p.rating }}</td><td>{{ p.games }}</td><td>{{ p.wins }}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <p class="text-muted">No online games finished yet. <a href="{% url 'lobby' %}">Open a room</a> and be the first.</p>
+  {% endif %}
+</main>
+{% endblock %}

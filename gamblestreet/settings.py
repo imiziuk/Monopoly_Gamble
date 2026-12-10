@@ -17,9 +17,18 @@
  SETTINGS CHANGED FROM THE DJANGO DEFAULTS
    BASE_DIR              the repo root (the folder with manage.py).
    ALLOWED_HOSTS         localhost and any *.run.app host.
-   INSTALLED_APPS        + django_bootstrap5 ({% bootstrap_form %} and friends)
-                         + accounts (Join / Login / Logout)
-                         + game (Home, About, the game page)
+   INSTALLED_APPS        + daphne (first: makes `manage.py runserver` speak ASGI,
+                           so WebSockets work on a laptop too)
+                         + channels (WebSockets for online games)
+                         + django_bootstrap5 ({% bootstrap_form %} and friends)
+                         + accounts (Join / Login / Logout, Profile)
+                         + game (Home, About, Lobby, rooms, leaderboard, game page)
+   ASGI_APPLICATION      gamblestreet.asgi.application (pages + WebSockets).
+   CHANNEL_LAYERS        in-memory: lets the open sockets of a room talk to each
+                         other. Works because there is ONE server process
+                         (gunicorn --workers 1, Cloud Run min = max = 1).
+   SECURE_PROXY_SSL_HEADER  Cloud Run / nginx say "https" in X-Forwarded-Proto;
+                         trust it so Django knows the page is secure.
    TEMPLATES DIRS        templates/ at the repo root holds every page.
    DATABASES             sqlite file db.sqlite3 (on Cloud Run it resets on every deploy).
    STATICFILES_DIRS      web/ : the game's files, served as /static/css/... and /static/js/...
@@ -42,12 +51,14 @@ ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.run.app']
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('DJANGO_CSRF_ORIGINS', '').split(',') if o]
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'channels',
     'django_bootstrap5',
     'accounts',
     'game',
@@ -82,6 +93,11 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'gamblestreet.wsgi.application'
+ASGI_APPLICATION = 'gamblestreet.asgi.application'
+
+CHANNEL_LAYERS = {'default': {'BACKEND': 'channels.layers.InMemoryChannelLayer'}}
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 DATABASES = {
     'default': {

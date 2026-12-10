@@ -3,18 +3,47 @@
 ================================================================================
  templates/game/home.html : Home page ( / , game.views.home )
 --------------------------------------------------------------------------------
- First page people see: the game's name, one line about it, and buttons to
- Play (and Join when logged out). Placeholder text for now.
+ First page people see: what the game is, the two ways to play (online in the
+ Lobby, or on one screen), and the top 5 of the leaderboard.
+ Context: top = up to 5 Profiles with finished games, best rating first.
 ================================================================================
 {% endcomment %}
 
 {% block content %}
 <main class="container">
-  <h1>On the Gamble Street</h1>
-  <p class="lead">Buy the block, work the tables, dodge the cop. A street board game for 2–4 players.</p>
-  <p>
-    <a class="btn btn-dark" href="{% url 'play' %}">Play</a>
-    {% if not user.is_authenticated %}<a class="btn btn-outline-dark" href="{% url 'join' %}">Join</a>{% endif %}
-  </p>
+  <div class="py-4">
+    <h1 class="display-5">On the Gamble Street</h1>
+    <p class="lead">Buy the block, work the tables, dodge the cop. A street board game for 2–4 players.</p>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="h5">Play online</h2>
+        <p>Open a room, send the code to friends, and play from your own devices. Wins count on the leaderboard.</p>
+        {% if user.is_authenticated %}
+          <a class="btn btn-dark" href="{% url 'lobby' %}">Go to the Lobby</a>
+        {% else %}
+          <a class="btn btn-dark" href="{% url 'join' %}">Join</a>
+          <a class="btn btn-outline-dark" href="{% url 'login' %}?next={% url 'lobby' %}">Login</a>
+        {% endif %}
+      </div></div>
+    </div>
+    <div class="col-md-6">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="h5">Play on one screen</h2>
+        <p>Pass-and-play with friends next to you, or practice against bots. No account needed.</p>
+        <a class="btn btn-outline-dark" href="{% url 'play' %}">Play now</a>
+      </div></div>
+    </div>
+  </div>
+
+  <h2 class="h5">Top players</h2>
+  {% if top %}
+  <ol>{% for p in top %}<li><a href="{% url 'profile' p.user.username %}">{{ p.user.username }}</a> · {{ p.rating }}</li>{% endfor %}</ol>
+  <p><a href="{% url 'leaderboard' %}">Full leaderboard</a></p>
+  {% else %}
+  <p class="text-muted">No online games finished yet.</p>
+  {% endif %}
 </main>
 {% endblock %}

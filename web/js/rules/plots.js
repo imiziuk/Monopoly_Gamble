@@ -10,13 +10,20 @@
      Returns: Promise, resolves when everything on this plot is done.
      Effect:  1. unowned: ask to buy it for its price.
               2. now p's own: renovate(p, i).
-                 a rival's Mint or Exchange: p pays rent(i) to the owner.
+                 a rival's Mint or Exchange: p pays rent(i) to the owner,
+                 then buyOut(p, i, owner).
               3. then the plot's action: mint / exchange / casino.
 
    renovate(p, i)        (private)
      Takes:   p = owner; i = space index.     Returns: Promise.
      Effect:  if below MAX_LEVEL: ask to pay half the price for level + 1
               (shows old -> new rent). Yes: pay, level + 1.
+
+   buyOut(p, i, o)       (private)
+     Takes:   p = the player on a rival's plot i; o = its owner.
+     Returns: Promise.
+     Effect:  if p can pay BUYOUT_MULT x plotValue(i): ask to buy the plot
+              out. Yes: o gets the money, p owns the plot (level kept).
 
    mint(p, i)            (private)  type 'booth'
      Takes:   p, i.                           Returns: Promise.
@@ -41,12 +48,22 @@
               tokens, and in cash at TOKEN_BUY per token if out of tokens
               (settle() if that makes them broke). Loss: the bet goes to the
               owner, or to the bank.
+              At a rival's casino, if p owns a plot, a third choice: "Bet a
+              deed" -> deedBet().
+
+   deedBet(p, i, o)      (private)
+     Takes:   p = the player; i = o's casino.
+     Returns: Promise of true if the bet was played, false if p backed out
+              (then casino() charges the cover).
+     Effect:  ask which of p's plots to stake, roll 2 dice. DEED_WIN (8) or
+              more: p takes casino i from o. Less: o takes the staked plot.
+              Levels stay with the plots.
 ================================================================================
 */
 
-import { G, log, ownerOf, rent, minBet } from '../state.js';
+import { G, log, ownerOf, owned, plotValue, rent, minBet } from '../state.js';
 import { SPACES, KIND_NAME } from '../data/board.js';
-import { TOKEN_BUY, TOKEN_SELL, BOOTH_CUT, EXCH_CUT, TABLE_MAX, MAX_LEVEL } from '../config.js';
+import { TOKEN_BUY, TOKEN_SELL, BOOTH_CUT, EXCH_CUT, TABLE_MAX, MAX_LEVEL, BUYOUT_MULT, DEED_WIN } from '../config.js';
 import { money } from '../format.js';
 import { view } from '../view.js';
 import { ask, say, roll, sleep } from '../io.js';
@@ -82,6 +99,7 @@ export async function plot(p, i) {
     view.render();
     await sleep(300);
     if (p.out) return;
+    await buyOut(p, i, o);
   }
   if (s.type === 'booth') return mint(p, i);
   if (s.type === 'exchange') return exchange(p, i);
@@ -104,6 +122,23 @@ async function renovate(p, i) {
   pay(p, cost, null);
   G.level[i]++;
   log(p, `${p.name} renovates ${s.name} to level ${G.level[i]}`);
+  view.render();
+}
+
+// On a rival's Mint/Exchange: pay the owner BUYOUT_MULT x its value and take it over.
+async function buyOut(p, i, o) {
+  const s = SPACES[i], cost = BUYOUT_MULT * plotValue(i);
+  if (p.cash < cost) return;
+  const a = await ask(p, {
+    title: `Buy out ${s.name}?`,
+    text: `Pay ${o.name} ${money(cost)} (${BUYOUT_MULT}× its value) and ${s.name} is yours, renovations included.`,
+    options: [{ id: 'no', label: 'No thanks', primary: 1 }, { id: 'buyout', label: `Buy out ${money(cost)}` }],
+  }, () => bots.buyOut(p, cost));
+  if (a.id !== 'buyout') return;
+  pay(p, cost, o);
+  G.owner[i] = p.id;
+  log(p, `${p.name} buys ${s.name} out from ${o.name} for ${money(cost)}`);
+  say(`${s.name} bought out`, { tone: true });
   view.render();
 }
 
@@ -151,14 +186,17 @@ async function casino(p, i) {
   const mb = minBet(i), cover = o ? rent(i) : 0;
   const opts = [{ id: 'play', label: 'Play a hand', sub: `min bet ${mb} token${mb > 1 ? 's' : ''}`, primary: 1, dis: p.tokens < mb }];
   opts.push(o ? { id: 'cover', label: `Pay cover $${cover}`, sub: `to ${o.name}` } : { id: 'walk', label: 'Walk on by' });
+  const canDeed = !!o && owned(p).length > 0;
+  if (canDeed) opts.push({ id: 'deed', label: 'Bet a deed', sub: `win ${s.name} or lose a plot` });
   const a = await ask(p, {
     title: s.name,
     text: o
       ? `${o.name} runs this house (level ${G.level[i]}). Play a hand or pay the cover charge.${p.tokens < mb ? ` You need ${mb} tokens to play.` : ''}`
       : 'The bank runs the tables here. Feel lucky?',
     options: opts,
-  }, () => bots.casino(p, mb, o));
-  if (a.id === 'cover') {
+  }, () => bots.casino(p, mb, o, canDeed));
+  if (a.id === 'deed' && await deedBet(p, i, o)) return;
+  if (a.id === 'cover' || a.id === 'deed') {
     pay(p, cover, o);
     log(p, `${p.name} pays ${o.name} $${cover} cover at ${s.name}`);
     view.render();
@@ -202,4 +240,32 @@ async function casino(p, i) {
   }
   view.render();
   await sleep(500);
+}
+
+// High stakes: stake one of your plots against the owner's casino.
+async function deedBet(p, i, o) {
+  const s = SPACES[i], mine = owned(p);
+  const a = await ask(p, {
+    title: 'Bet a deed',
+    text: `Stake one of your plots against ${s.name}. Two dice: ${DEED_WIN} or more and ${s.name} is yours. Less, and ${o.name} takes your plot.`,
+    options: mine.map(j => ({ id: 'd' + j, label: SPACES[j].name, sub: money(plotValue(j)) }))
+      .concat([{ id: 'back', label: 'Never mind', sub: `pay the $${rent(i)} cover` }]),
+  }, () => bots.deedStake(p, mine));
+  if (a.id === 'back') return false;
+  const j = +a.id.slice(1);
+  say(`${p.name} stakes ${SPACES[j].name} on ${s.name}`);
+  const [d1, d2] = await roll(2);
+  const sum = d1 + d2;
+  if (sum >= DEED_WIN) {
+    G.owner[i] = p.id;
+    say(`${sum}! ${p.name} takes ${s.name}`, { tone: true });
+    log(p, `${p.name} rolls ${sum} and wins the deed to ${s.name} from ${o.name}`);
+  } else {
+    G.owner[j] = o.id;
+    say(`${sum}. ${o.name} takes ${SPACES[j].name}`, { tone: false });
+    log(p, `${p.name} rolls ${sum} and loses ${SPACES[j].name} to ${o.name}`);
+  }
+  view.render();
+  await sleep(500);
+  return true;
 }

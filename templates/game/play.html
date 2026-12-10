@@ -24,6 +24,7 @@
    pt0..pt3    seat type selects (made by ui/screens.js)
    rounds      select: 0 = until one player is left, or a round limit
    setupErr    "Need at least 2 players." message
+   (endOv ... log live in templates/game/_street.html, shared with room.html)
    endOv       section with the final standings; hidden until a game ends
    endTitle    "<winner> owns the street"
    rank        ordered list of players by net worth
@@ -56,64 +57,30 @@
   <h1>On the Gamble Street</h1>
   <p>buy the block · work the tables · dodge the cop</p>
   <p>
-    <button id="speedBtn">Bot speed: normal</button>
-    <button id="stopBtn">Count up &amp; end</button>
-    <button id="newBtn">New game</button>
+    <button id="speedBtn" class="btn btn-sm btn-outline-dark">Bot speed: normal</button>
+    <button id="stopBtn" class="btn btn-sm btn-outline-dark">Count up &amp; end</button>
+    <button id="newBtn" class="btn btn-sm btn-outline-dark">New game</button>
   </p>
 </header>
 
 <section id="setup">
   <h2>Who's on the street?</h2>
   <form id="setupForm">
-    <p>Pass-and-play on one screen. Mix humans and bots, 2–4 players.</p>
+    <p>Pass-and-play on one screen. Mix humans and bots, 2–4 players.
+      Want to play with friends on their own devices? Use the <a href="{% url 'lobby' %}">Lobby</a>.</p>
     <div id="prows"></div>
-    <p><label>Game ends: <select id="rounds">
+    <p><label>Game ends: <select id="rounds" class="form-select form-select-sm d-inline-block w-auto">
       <option value="0" selected>When one player is left</option>
       <option value="20">After 20 rounds</option>
       <option value="30">After 30 rounds</option>
       <option value="50">After 50 rounds</option>
     </select></label></p>
     <p id="setupErr" hidden>Need at least 2 players.</p>
-    <p><button type="submit">Hit the street</button></p>
+    <p><button type="submit" class="btn btn-dark">Hit the street</button></p>
   </form>
 </section>
 
-<section id="endOv" hidden>
-  <h2 id="endTitle">Last call</h2>
-  <p>Final net worth: cash + tokens × $8 + plot prices.</p>
-  <ol id="rank"></ol>
-  <p><button id="againBtn">Play again</button></p>
-</section>
-
-<main id="game" hidden>
-  <div id="board">
-    <svg id="svg" viewBox="0 0 600 600" aria-label="Circular street board"></svg>
-    <div id="status" aria-live="polite">
-      <p id="hubRound"></p>
-      <p id="hubWho"></p>
-      <p id="dice"></p>
-      <p id="hubMsg"></p>
-    </div>
-  </div>
-
-  <div id="side">
-    <section><h2>Players</h2><table id="players"></table></section>
-    <section id="act"></section>
-    <section id="info"></section>
-    <section><h2>Street log</h2><div id="log"></div></section>
-    <section><details><summary>How to play</summary><ul>
-      <li>Everyone starts with $800 and 5 tokens. Roll two dice and walk clockwise. Passing Payday Corner pays $100.</li>
-      <li><b>Plots</b> can be bought. A <b>Mint</b> sells tokens ($10 each), an <b>Exchange</b> buys them back ($8). A <b>Casino</b> lets you bet tokens on High (8–12), Low (2–6) or Seven. High/Low pays 1:1, Seven pays 4:1, table limit 5 tokens.</li>
-      <li>Own the plot and you take a cut: $3 per token sold at your Mint, $2 per token cashed at your Exchange. At your Casino you are the house: you collect the losing bets and pay the winners.</li>
-      <li>Land on a rival's Mint or Exchange and you pay rent. At a rival's casino you either play a hand (minimum bet) or pay their cover charge.</li>
-      <li>Land on your own plot to renovate it (half its price, up to 3 levels ★). Each level raises rent ×3, ×6, ×10 and the casino's minimum bet. Own 3 plots of one kind and their rent doubles. Every 12 rounds the street heats up: all rents and covers rise by another ×0.5.</li>
-      <li><b>Wish</b> spaces draw from the Wishing Well or Lucky Lantern deck: good or bad, you won't know until you flip.</li>
-      <li>The <b>police</b> walks the street the other way, one die per round. Share a space with the cop and you're inspected: the officer calls a number, you roll the die twice. If the called number shows up, your die is "weighted" and you sit in the cells for 3 turns. You can try a $60 bribe instead (coin flip), or use a Lawyer card.</li>
-      <li>Police HQ: pay $40 to tip off the cop and send them to a rival. Back Alley: the cop can't inspect you there. Taxes and fines fill the Fountain pot; land on the Old Fountain to take it.</li>
-      <li>Run out of cash and your tokens, then plots, are sold at a discount. Can't cover it and you're out. Last player standing owns the street. You can also pick a round limit, or press "Count up &amp; end" anytime: then highest net worth wins (cash + tokens × $8 + plots).</li>
-    </ul></details></section>
-  </div>
-</main>
+{% include "game/_street.html" %}
 
 </div>
 {% endblock %}

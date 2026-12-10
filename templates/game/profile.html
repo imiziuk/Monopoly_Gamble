@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% comment %}
+================================================================================
+ templates/game/profile.html : a player's page ( /players/<username>/ ,
+                               game.views.profile )
+--------------------------------------------------------------------------------
+ Context: person (User), prof (Profile), history (their last 50 MatchResults,
+          newest first, with the room).
+================================================================================
+{% endcomment %}
+
+{% block title %}{{ person.username }} · On the Gamble Street{% endblock %}
+
+{% block content %}
+<main class="container">
+  <h1>{{ person.username }}</h1>
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+      <div class="small text-muted">Rating</div><div class="fs-3">{{ prof.rating }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+      <div class="small text-muted">Games</div><div class="fs-3">{{ prof.games }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+      <div class="small text-muted">Wins</div><div class="fs-3">{{ prof.wins }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+      <div class="small text-muted">On the street since</div><div class="fs-5 py-1">{{ person.date_joined|date:"M j, Y" }}</div></div></div></div>
+  </div>
+
+  <h2 class="h4">Match history</h2>
+  {% if history %}
+  <div class="table-responsive"><table class="table table-sm">
+    <thead><tr><th>Date</th><th>Room</th><th>Place</th><th>Net worth</th><th>Rating</th></tr></thead>
+    <tbody>
+    {% for r in history %}<tr><td>{{ r.created_at|date:"M j, H:i" }}</td>
+      <td><a href="{% url 'room' r.room.code %}">{{ r.room.code }}</a></td>
+      <td>{{ r.place }}</td><td>${{ r.worth }}</td>
+      <td>{% if r.rating_change >= 0 %}+{% endif %}{{ r.rating_change }} ({{ r.rating_before }} → {{ r.rating_before|add:r.rating_change }})</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <p class="text-muted">No online games yet.{% if person == user %} <a href="{% url 'lobby' %}">Find one in the Lobby.</a>{% endif %}</p>
+  {% endif %}
+</main>
+{% endblock %}

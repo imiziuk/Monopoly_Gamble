@@ -35,6 +35,9 @@
    HEAT_EVERY         12  every this many rounds all rents rise...
    HEAT_STEP         0.5  ...by another ×0.5 (round 12: ×1.5, round 24: ×2 ...).
 
+   BUYOUT_MULT         2  buying a rival's Mint/Exchange out costs this x its value.
+   DEED_WIN            8  "Bet a deed": two dice must reach this (15 in 36 = 42%).
+
    MAX_PLAYERS         4  seats in the setup form (the board draws up to 4 pawns).
 ================================================================================
 */
@@ -61,5 +64,8 @@ export const LEVEL_MULT = [1, 3, 6, 10];
 export const SET_SIZE = 3;
 export const HEAT_EVERY = 12;
 export const HEAT_STEP = 0.5;
+
+export const BUYOUT_MULT = 2;
+export const DEED_WIN = 8;
 
 export const MAX_PLAYERS = 4;

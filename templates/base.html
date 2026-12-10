@@ -10,8 +10,11 @@
    head      extra <link>/<script> tags (the game page adds its CSS and JS here)
    content   the page itself
 
- Navbar: Home, Play, About on the left. On the right: Join + Login when logged
- out; the username + Logout when logged in. Logout is a small POST form (with
+ Blocks: bodyattrs  extra attributes for <body{% block bodyattrs %}{% endblock %}> (room.html sets data-room).
+
+ Navbar: Home, Lobby (online), Play (one screen), Leaderboard, About on the
+ left. On the right: Join + Login when logged out; the username (link to the
+ profile page) + Logout when logged in. Logout is a small POST form (with
  the CSRF token) because accounts.views.user_logout refuses GET.
  The link of the current page is marked "active" (request.resolver_match).
 ================================================================================
@@ -24,7 +27,7 @@
   {% bootstrap_css %}
   {% block head %}{% endblock %}
 </head>
-<body>
+<body{% block bodyattrs %}{% endblock %}>
 {% with page=request.resolver_match.url_name %}
 <nav class="navbar navbar-expand-md navbar-dark bg-dark mb-3">
   <div class="container-fluid">
@@ -36,12 +39,14 @@
     <div class="collapse navbar-collapse" id="mainNav">
       <ul class="navbar-nav me-auto">
         <li class="nav-item"><a class="nav-link{% if page == 'home' %} active{% endif %}" href="{% url 'home' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link{% if page == 'lobby' or page == 'room' %} active{% endif %}" href="{% url 'lobby' %}">Lobby</a></li>
         <li class="nav-item"><a class="nav-link{% if page == 'play' %} active{% endif %}" href="{% url 'play' %}">Play</a></li>
+        <li class="nav-item"><a class="nav-link{% if page == 'leaderboard' %} active{% endif %}" href="{% url 'leaderboard' %}">Leaderboard</a></li>
         <li class="nav-item"><a class="nav-link{% if page == 'about' %} active{% endif %}" href="{% url 'about' %}">About</a></li>
       </ul>
       <ul class="navbar-nav">
         {% if user.is_authenticated %}
-        <li class="nav-item"><span class="navbar-text me-2">{{ user.username }}</span></li>
+        <li class="nav-item"><a class="nav-link{% if page == 'profile' and person == user %} active{% endif %}" href="{% url 'profile' user.username %}">{{ user.username }}</a></li>
         <li class="nav-item">
           <form method="post" action="{% url 'logout' %}">{% csrf_token %}
             <button type="submit" class="btn btn-link nav-link">Logout</button>

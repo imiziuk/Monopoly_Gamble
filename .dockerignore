@@ -1,0 +1,12 @@
+.git
+.githooks
+.venv
+__pycache__
+*.pyc
+db.sqlite3
+staticfiles
+docs
+tools
+package.json
+node_modules
+game/tests.py

@@ -60,8 +60,8 @@ const DEFAULT_SEATS = [['You', 'human'], ['Mira', 'bot'], ['Dex', 'bot'], ['Lou'
 
 export function buildSetup() {
   $('prows').innerHTML = DEFAULT_SEATS.slice(0, MAX_PLAYERS).map((d, i) => `<p>Seat ${i + 1}:
-    <input id="pn${i}" value="${esc(d[0])}" maxlength="12" aria-label="Player ${i + 1} name">
-    <select id="pt${i}" aria-label="Player ${i + 1} type">
+    <input id="pn${i}" class="form-control form-control-sm d-inline-block w-auto" value="${esc(d[0])}" maxlength="12" aria-label="Player ${i + 1} name">
+    <select id="pt${i}" class="form-select form-select-sm d-inline-block w-auto" aria-label="Player ${i + 1} type">
       <option value="human"${d[1] === 'human' ? ' selected' : ''}>Human</option>
       <option value="bot"${d[1] === 'bot' ? ' selected' : ''}>Bot</option>
       <option value="off"${d[1] === 'off' ? ' selected' : ''}>Empty seat</option>
@@ -104,7 +104,7 @@ export function showEnd() {
 export function wireHeader() {
   $('stopBtn').onclick = () => { if (!G || G.over || !$('setup').hidden) return; stopGame(); };
   $('newBtn').onclick = () => { $('setup').hidden = false; };
-  $('againBtn').onclick = () => { $('endOv').hidden = true; $('setup').hidden = false; };
+  if ($('againBtn')) $('againBtn').onclick = () => { $('endOv').hidden = true; $('setup').hidden = false; };
   $('speedBtn').onclick = () => {
     setSpeed(speed === 1 ? 0.35 : speed === 0.35 ? 2 : 1);
     $('speedBtn').textContent = 'Bot speed: ' + (speed === 1 ? 'normal' : speed < 1 ? 'fast' : 'slow');

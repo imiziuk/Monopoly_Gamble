@@ -40,6 +40,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .forms import JoinForm, LoginForm
+from .models import Profile
 
 
 def next_url(request):
@@ -58,6 +59,7 @@ def join(request):
             user = join_form.save(commit=False)
             user.set_password(join_form.cleaned_data['password'])
             user.save()
+            Profile.for_user(user)
             login(request, user)
             messages.success(request, f'Welcome to the street, {user.username}!')
             return redirect('home')

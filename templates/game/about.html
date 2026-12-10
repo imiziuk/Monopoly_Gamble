@@ -3,7 +3,7 @@
 ================================================================================
  templates/game/about.html : About page ( /about/ , game.views.about )
 --------------------------------------------------------------------------------
- What the project is and who made it. Placeholder text for now.
+ What the project is, how online play works, and who made it.
 ================================================================================
 {% endcomment %}
 
@@ -20,7 +20,18 @@
     <li>Akash Singh Bhatia</li>
     <li>Ivan Miziuk</li>
   </ul>
+  <h2 class="h4">How to play</h2>
+  <ul>
+    <li><a href="{% url 'lobby' %}">Lobby</a>: open a room, send the 5-character code to friends, add bots if you like, and start. Each player uses their own device.</li>
+    <li><a href="{% url 'play' %}">Play</a>: everyone on one screen (pass-and-play), no account needed.</li>
+    <li>The full rules are under "How to play" next to the board.</li>
+  </ul>
+  <h2 class="h4">How online play works</h2>
+  <p>Every browser in a room runs the same game rules with the same random seed, so dice, cards and bots come out
+     the same for everyone. When a player makes a choice, it goes to the server over a WebSocket. The server checks
+     that the choice came from that player, numbers it, saves it, and sends it to everyone in the room in the same
+     order. Reloading the page replays the saved moves, so nobody loses their game.</p>
   <h2 class="h4">Built with</h2>
-  <p>Django, Bootstrap, JavaScript.</p>
+  <p>Python, Django, Django Channels (WebSockets), Bootstrap, JavaScript, SQLite, Docker (nginx + gunicorn), Google Cloud Run.</p>
 </main>
 {% endblock %}

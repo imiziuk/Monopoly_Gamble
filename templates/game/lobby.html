@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% comment %}
+================================================================================
+ templates/game/lobby.html : the Lobby ( /lobby/ , game.views.lobby , login )
+--------------------------------------------------------------------------------
+ Context:
+   create_form   game.forms.RoomForm  -> POST room_create
+   join_form     game.forms.JoinRoomForm -> POST room_join
+   mine          rooms I sit in that are waiting or playing
+   open_rooms    waiting rooms with a free seat (last 12 hours), not mine
+   live          games being played right now (anyone can watch)
+ Each room in a list has .humans (seated people) from the view.
+================================================================================
+{% endcomment %}
+{% load django_bootstrap5 %}
+
+{% block title %}Lobby · On the Gamble Street{% endblock %}
+
+{% block content %}
+<main class="container">
+  <h1>Lobby</h1>
+  <p class="lead">Play online: each player on their own device. Open a room and send the code, or join a friend's room.</p>
+
+  {% if mine %}
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h5">Your rooms</h2>
+    <ul class="list-unstyled mb-0">
+      {% for r in mine %}<li class="mb-1"><a class="btn btn-sm btn-dark" href="{% url 'room' r.code %}">Go to {{ r.code }}</a>
+        {{ r.get_status_display }} · {{ r.humans|add:r.bots }}/4 players · host {{ r.host.username }}</li>{% endfor %}
+    </ul>
+  </div></div>
+  {% endif %}
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="h5">Open a room</h2>
+        <form method="post" action="{% url 'room_create' %}">{% csrf_token %}
+          {% bootstrap_form create_form %}
+          <button class="btn btn-dark">Open room</button>
+        </form>
+      </div></div>
+    </div>
+    <div class="col-md-6">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="h5">Join by code</h2>
+        <form method="post" action="{% url 'room_join' %}">{% csrf_token %}
+          {% bootstrap_form join_form %}
+          <button class="btn btn-dark">Join room</button>
+        </form>
+      </div></div>
+    </div>
+  </div>
+
+  <h2 class="h5">Open rooms</h2>
+  {% if open_rooms %}
+  <div class="table-responsive"><table class="table table-sm align-middle">
+    <tr><th>Code</th><th>Host</th><th>Players</th><th>Game ends</th><th></th></tr>
+    {% for r in open_rooms %}<tr><td class="font-monospace">{{ r.code }}</td><td>{{ r.host.username }}</td>
+      <td>{{ r.humans|add:r.bots }}/4{% if r.bots %} ({{ r.bots }} bot{{ r.bots|pluralize }}){% endif %}</td><td>{{ r.get_rounds_display }}</td>
+      <td><form method="post" action="{% url 'room_join' %}" class="m-0">{% csrf_token %}
+        <input type="hidden" name="code" value="{{ r.code }}"><button class="btn btn-sm btn-outline-dark">Join</button></form></td></tr>{% endfor %}
+  </table></div>
+  {% else %}<p class="text-muted">No open rooms right now. Open one!</p>{% endif %}
+
+  {% if live %}
+  <h2 class="h5">Playing now</h2>
+  <ul>
+    {% for r in live %}<li><a href="{% url 'room' r.code %}">{{ r.code }}</a> · {{ r.humans|add:r.bots }} players · host {{ r.host.username }} (watch)</li>{% endfor %}
+  </ul>
+  {% endif %}
+</main>
+{% endblock %}

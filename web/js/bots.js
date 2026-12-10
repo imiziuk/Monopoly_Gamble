@@ -48,7 +48,7 @@
 */
 
 import { random } from './rng.js';
-import { worth } from './state.js';
+import { worth, plotValue } from './state.js';
 
 export const bots = {
   // In the cells: pay bail only when rich.
@@ -74,10 +74,18 @@ export const bots = {
     return { id: k ? 'sell' : 'skip', n: k };
   },
 
-  // Casino: always play at a rival's house if possible, coin flip at the bank's.
-  casino: (p, minBet, owner) => ({
-    id: p.tokens < minBet ? (owner ? 'cover' : 'walk') : (owner || random() < 0.5) ? 'play' : 'walk',
-  }),
+  // Casino: at a rival's house sometimes bet a deed (12%), else play if possible;
+  // coin flip at the bank's.
+  casino: (p, minBet, owner, canDeed) => {
+    if (canDeed && random() < 0.12) return { id: 'deed' };
+    return { id: p.tokens < minBet ? (owner ? 'cover' : 'walk') : (owner || random() < 0.5) ? 'play' : 'walk' };
+  },
+
+  // Deed bet: stake the cheapest plot.
+  deedStake: (p, mine) => ({ id: 'd' + mine.slice().sort((a, b) => plotValue(a) - plotValue(b))[0] }),
+
+  // Buy out a rival's plot only if $400 stays in the pocket.
+  buyOut: (p, cost) => ({ id: p.cash - cost >= 400 ? 'buyout' : 'no' }),
 
   // Bet: 10% Seven, else High/Low; the minimum or one more token.
   bet: (p, minBet, max) => ({
